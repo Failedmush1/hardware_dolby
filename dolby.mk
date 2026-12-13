@@ -95,7 +95,7 @@ PRODUCT_PACKAGES += \
 # Codec2 Props
 PRODUCT_VENDOR_PROPERTIES += \
     vendor.audio.c2.preferred=true \
-    debug.c2.use_dmabufheaps=1 \
+    debug.c2.use_dmabufheaps=0 \
     vendor.qc2audio.suspend.enabled=true \
     vendor.qc2audio.per_frame.flac.dec.enabled=true
 
