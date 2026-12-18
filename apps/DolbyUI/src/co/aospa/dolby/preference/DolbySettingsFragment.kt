@@ -16,10 +16,11 @@ import android.widget.Toast
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.Preference.OnPreferenceChangeListener
+import androidx.preference.SeekBarPreference
 import androidx.preference.SwitchPreferenceCompat
-import co.aospa.dolby.DolbyConstants
 import co.aospa.dolby.DolbyConstants.Companion.PREF_BASS
 import co.aospa.dolby.DolbyConstants.Companion.PREF_DIALOGUE
+import co.aospa.dolby.DolbyConstants.Companion.PREF_DIALOGUE_AMOUNT
 import co.aospa.dolby.DolbyConstants.Companion.PREF_ENABLE
 import co.aospa.dolby.DolbyConstants.Companion.PREF_HP_VIRTUALIZER
 import co.aospa.dolby.DolbyConstants.Companion.PREF_IEQ
@@ -27,7 +28,7 @@ import co.aospa.dolby.DolbyConstants.Companion.PREF_PRESET
 import co.aospa.dolby.DolbyConstants.Companion.PREF_PROFILE
 import co.aospa.dolby.DolbyConstants.Companion.PREF_RESET
 import co.aospa.dolby.DolbyConstants.Companion.PREF_SPK_VIRTUALIZER
-import co.aospa.dolby.DolbyConstants.Companion.PREF_STEREO
+import co.aospa.dolby.DolbyConstants.Companion.PREF_STEREO_WIDENING
 import co.aospa.dolby.DolbyConstants.Companion.PREF_VOLUME
 import co.aospa.dolby.DolbyConstants.Companion.dlog
 import co.aospa.dolby.DolbyController
@@ -51,10 +52,13 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(),
         findPreference<DolbyIeqPreference>(PREF_IEQ)!!
     }
     private val stereoPref by lazy {
-        findPreference<ListPreference>(PREF_STEREO)!!
+        findPreference<SeekBarPreference>(PREF_STEREO_WIDENING)!!
     }
     private val dialoguePref by lazy {
-        findPreference<ListPreference>(PREF_DIALOGUE)!!
+        findPreference<SwitchPreferenceCompat>(PREF_DIALOGUE)!!
+    }
+    private val dialogueAmountPref by lazy {
+        findPreference<SeekBarPreference>(PREF_DIALOGUE_AMOUNT)!!
     }
     private val bassPref by lazy {
         findPreference<SwitchPreferenceCompat>(PREF_BASS)!!
@@ -125,6 +129,7 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(),
         spkVirtPref.onPreferenceChangeListener = this
         stereoPref.onPreferenceChangeListener = this
         dialoguePref.onPreferenceChangeListener = this
+        dialogueAmountPref.onPreferenceChangeListener = this
         bassPref.onPreferenceChangeListener = this
         volumePref.onPreferenceChangeListener = this
         ieqPref.onPreferenceChangeListener = this
@@ -181,12 +186,16 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(),
                 dolbyController.setHeadphoneVirtEnabled(newValue as Boolean)
             }
 
-            PREF_STEREO -> {
-                dolbyController.setStereoWideningAmount(newValue.toString().toInt())
+            PREF_STEREO_WIDENING -> {
+                dolbyController.setStereoWideningAmount(newValue as Int)
             }
 
             PREF_DIALOGUE -> {
-                dolbyController.setDialogueEnhancerAmount(newValue.toString().toInt())
+                dolbyController.setDialogueEnhancerEnabled(newValue as Boolean)
+            }
+
+            PREF_DIALOGUE_AMOUNT -> {
+                dolbyController.setDialogueEnhancerAmount(newValue as Int)
             }
 
             PREF_BASS -> {
@@ -228,6 +237,7 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(),
         ieqPref.setEnabled(enable)
         dialoguePref.setEnabled(enable)
         volumePref.setEnabled(enable)
+        dialogueAmountPref.setEnabled(enable)
         bassPref.setEnabled(enable)
         resetPref.setEnabled(enable)
         hpVirtPref.setEnabled(enable && !isOnSpeaker)
@@ -247,15 +257,8 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(),
             }
         }
 
-        val deValue = dolbyController.getDialogueEnhancerAmount(currentProfile).toString()
-        dialoguePref.apply {
-            if (entryValues.contains(deValue)) {
-                summary = "%s"
-                value = deValue
-            } else {
-                summary = unknownRes
-            }
-        }
+        dialoguePref.setChecked(dolbyController.getDialogueEnhancerEnabled(currentProfile))
+        dialogueAmountPref.setValue(dolbyController.getDialogueEnhancerAmount(currentProfile))
 
         spkVirtPref.setChecked(dolbyController.getSpeakerVirtEnabled(currentProfile))
         volumePref.setChecked(dolbyController.getVolumeLevelerEnabled(currentProfile))
@@ -268,15 +271,7 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(),
             return
         }
 
-        val swValue = dolbyController.getStereoWideningAmount(currentProfile).toString()
-        stereoPref.apply {
-            if (entryValues.contains(swValue)) {
-                summary = "%s"
-                value = swValue
-            } else {
-                summary = unknownRes
-            }
-        }
+        stereoPref.setValue(dolbyController.getStereoWideningAmount(currentProfile))
 
         hpVirtPref.apply {
             setChecked(dolbyController.getHeadphoneVirtEnabled(currentProfile))
