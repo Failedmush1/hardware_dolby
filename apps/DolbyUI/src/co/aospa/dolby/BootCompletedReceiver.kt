@@ -21,7 +21,23 @@ class BootCompletedReceiver : BroadcastReceiver() {
             return
         }
 
-        Log.i(TAG, "Boot completed, starting dolby")
-        DolbyController.getInstance(context).onBootCompleted()
+        Log.i(TAG, "Boot completed, starting dolby with resilient retry")
+        Thread {
+            var retries = 10
+            while (retries > 0) {
+                try {
+                    DolbyController.getInstance(context).onBootCompleted()
+                    Log.i(TAG, "Dolby initialized successfully on boot")
+                    break
+                } catch (e: Exception) {
+                    retries--
+                    Log.w(TAG, "audioserver not ready yet for Dolby, retrying in 2s... ($retries left)", e)
+                    try {
+                        Thread.sleep(2000)
+                    } catch (_: InterruptedException) {
+                    }
+                }
+            }
+        }.start()
     }
 }
