@@ -111,8 +111,14 @@ class DolbySettingsFragment : SettingsBasePreferenceFragment(),
         setPreferencesFromResource(R.xml.dolby_settings, rootKey)
 
         val dsOn = dolbyController.dsOn
+        switchBar.addOnSwitchChangeListener { _, isChecked ->
+            dlog(TAG, "switchBar -> $isChecked")
+            dolbyController.dsOn = isChecked
+            profilePref.setEnabled(isChecked)
+            updateProfileSpecificPrefs()
+        }
         switchBar.onPreferenceChangeListener = this
-        switchBar.setChecked(dsOn)
+        switchBar.isChecked = dsOn
 
         profilePref.onPreferenceChangeListener = this
         profilePref.setEnabled(dsOn)

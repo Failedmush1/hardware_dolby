@@ -81,16 +81,22 @@ internal class DolbyController private constructor(
     }
 
     var dsOn: Boolean
-        get() =
-            try {
-                getSafeEffect()?.dsOn ?: false
+        get() {
+            val saved = PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(DolbyConstants.PREF_ENABLE, true)
+            return try {
+                getSafeEffect()?.dsOn ?: saved
             } catch (e: Exception) {
-                false
+                saved
             }.also {
                 dlog(TAG, "getDsOn: $it")
             }
+        }
         set(value) {
             dlog(TAG, "setDsOn: $value")
+            PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putBoolean(DolbyConstants.PREF_ENABLE, value)
+                .apply()
             try {
                 getSafeEffect()?.dsOn = value
                 registerCallbacks = value
